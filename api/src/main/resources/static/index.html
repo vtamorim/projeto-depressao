@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Testando Spring</title>
+</head>
+<body>
+
+<h1>Minhas Tasks</h1>
+
+<input type="text" id="taskInput" placeholder="tarefa qualquer ae">
+<button onclick="addTask()">Adicionar</button>
+
+<ul id="taskList"></ul>
+
+
+<button onclick="clearTask()">Limpar Lista</button>
+<script>
+
+    function loadTasks() {
+        fetch("/tasks")
+            .then(response => response.json())
+            .then(data => {
+                const ul = document.getElementById("taskList");
+                ul.innerHTML = "";
+
+                data.forEach(task => {
+                    const li = document.createElement("li");
+                    li.textContent = task;
+                    ul.appendChild(li);
+                });
+            });
+    }
+
+    function addTask() {
+        const input = document.getElementById("taskInput");
+        const task = input.value;
+
+        fetch("/tasks", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(task)
+        }).then(() => {
+            input.value = "";
+            loadTasks();
+        });
+    }
+
+    function clearTask(){
+        fetch("/tasks", {
+            method: "DELETE"
+        }).then(() => {
+            loadTasks();
+        });
+    }
+
+    loadTasks();
+
+</script>
+
+</body>
+</html>
